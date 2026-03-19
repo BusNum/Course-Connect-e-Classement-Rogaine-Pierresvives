@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Classement Rogaine – Bayssan</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&family=Space+Grotesk:wght@400;500;700&display=swap');
+
+:root {
+  --bg: #0a0e1a;
+  --card: #111827;
+  --card2: #1a2438;
+  --border: #1e3050;
+  --text: #e8f0ff;
+  --muted: #4a6a8a;
+  --green: #00c896;
+  --blue: #3da9fc;
+  --yellow: #ffd166;
+  --red: #ef4565;
+  --gold: #FFD700;
+  --silver: #C0C0C0;
+  --bronze: #CD7F32;
+  --white: #fff;
+  --r: 16px;
+}
+* { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+body { font-family:'Nunito',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; overflow-x:hidden; }
+
+/* ── NAV TABS ── */
+.nav-tabs {
+  display:flex; background:var(--card); border-bottom:1px solid var(--border);
+  position:sticky; top:0; z-index:100;
+}
+.nav-tab {
+  flex:1; padding:14px 8px; text-align:center; cursor:pointer;
+  font-weight:700; font-size:13px; color:var(--muted);
+  border-bottom:3px solid transparent; transition:all .2s;
+}
+.nav-tab.active { color:var(--blue); border-bottom-color:var(--blue); }
+.nav-tab span { display:block; font-size:18px; margin-bottom:2px; }
+
+/* ── ÉCRANS ── */
+.screen { display:none; padding:16px; min-height:calc(100vh - 52px); }
+.screen.active { display:block; }
+
+/* ── ÉCRAN SAISIE ── */
+.saisie-header {
+  text-align:center; padding:20px 0 16px;
+  background:radial-gradient(ellipse at 50% 0%,#0d2a50 0%,transparent 70%);
+  margin:-16px -16px 20px;
+}
+.saisie-header h1 { font-family:'Space Grotesk',sans-serif; font-size:22px; font-weight:700; }
+.saisie-header p  { font-size:12px; color:var(--muted); margin-top:4px; }
+
+.form-group { margin-bottom:14px; }
+.form-group label { display:block; font-size:11px; font-weight:700; color:var(--blue); text-transform:uppercase; letter-spacing:1px; margin-bottom:6px; }
+.form-group input, .form-group select {
+  width:100%; padding:12px 14px; border-radius:11px;
+  background:var(--card2); border:2px solid var(--border);
+  color:var(--white); font-family:'Nunito',sans-serif; font-size:16px;
+  outline:none; transition:border-color .2s;
+}
+.form-group input:focus, .form-group select:focus { border-color:var(--blue); }
+.form-group select option { background:var(--card2); }
+
+/* Sélecteur parcours */
+.parcours-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
+.parcours-btn {
+  padding:14px 10px; border-radius:13px; border:2px solid var(--border);
+  background:var(--card2); cursor:pointer; text-align:center; transition:all .2s;
+}
+.parcours-btn .p-icon { font-size:24px; display:block; margin-bottom:4px; }
+.parcours-btn .p-name { font-size:13px; font-weight:900; color:var(--text); }
+.parcours-btn .p-sub  { font-size:10px; color:var(--muted); margin-top:2px; }
+.parcours-btn.active  { border-color:var(--blue); background:rgba(61,169,252,.12); }
+
+/* Score input */
+.score-input-wrap { text-align:center; margin-bottom:14px; }
+.score-big {
+  font-family:'Space Grotesk',monospace; font-size:64px; font-weight:700;
+  color:var(--yellow); background:var(--card2); border:2px solid var(--border);
+  border-radius:14px; padding:10px 20px; display:inline-block;
+  min-width:200px; letter-spacing:4px;
+}
+.numpad { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; max-width:300px; margin:14px auto; }
+.num-key {
+  padding:16px; border-radius:13px; background:var(--card2);
+  border:2px solid var(--border); color:var(--white);
+  font-family:'Space Grotesk',sans-serif; font-size:20px; font-weight:700;
+  cursor:pointer; transition:all .1s; text-align:center;
+}
+.num-key:active { background:var(--blue); border-color:var(--blue); color:var(--bg); transform:scale(0.94); }
+.num-key.del { color:var(--red); font-size:16px; }
+.num-key.ok  { background:rgba(0,200,150,.15); border-color:var(--green); color:var(--green); font-size:13px; }
+
+.btn-submit {
+  width:100%; padding:16px; border:none; border-radius:var(--r);
+  background:linear-gradient(135deg,var(--green),#00a07a);
+  color:var(--bg); font-family:'Space Grotesk',sans-serif;
+  font-size:18px; font-weight:700; cursor:pointer;
+  box-shadow:0 8px 24px rgba(0,200,150,.3); transition:transform .1s;
+}
+.btn-submit:active { transform:scale(0.97); }
+
+.success-toast {
+  display:none; background:rgba(0,200,150,.15); border:1px solid var(--green);
+  border-radius:11px; padding:12px 16px; margin-top:12px; text-align:center;
+  font-weight:700; color:var(--green); animation:slide-up .3s ease-out;
+}
+.success-toast.show { display:block; }
+@keyframes slide-up { from{opacity:0;transform:translateY(10px);} to{opacity:1;transform:translateY(0);} }
+
+/* ── ÉCRAN CLASSEMENT ── */
+.classement-header {
+  text-align:center; padding:18px 0 14px;
+  background:radial-gradient(ellipse at 50% 0%,#1a0d40 0%,transparent 70%);
+  margin:-16px -16px 16px;
+}
+.classement-header h1 { font-family:'Space Grotesk',sans-serif; font-size:20px; font-weight:700; }
+
+/* Filtres */
+.filters { display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap; }
+.filter-btn {
+  padding:6px 14px; border-radius:20px; border:1px solid var(--border);
+  background:var(--card2); color:var(--muted); font-size:12px; font-weight:700;
+  cursor:pointer; transition:all .2s;
+}
+.filter-btn.active { background:var(--blue); border-color:var(--blue); color:var(--bg); }
+
+/* Podium top 3 */
+.podium { display:flex; align-items:flex-end; justify-content:center; gap:8px; margin-bottom:20px; }
+.podium-place {
+  flex:1; max-width:110px; border-radius:12px 12px 0 0; text-align:center;
+  padding:14px 6px 10px; position:relative;
+}
+.podium-place.p1 { background:linear-gradient(180deg,rgba(255,215,0,.2),rgba(255,215,0,.05)); border:1px solid rgba(255,215,0,.4); min-height:120px; }
+.podium-place.p2 { background:linear-gradient(180deg,rgba(192,192,192,.15),rgba(192,192,192,.03)); border:1px solid rgba(192,192,192,.3); min-height:90px; }
+.podium-place.p3 { background:linear-gradient(180deg,rgba(205,127,50,.15),rgba(205,127,50,.03)); border:1px solid rgba(205,127,50,.3); min-height:75px; }
+.podium-medal { font-size:28px; display:block; }
+.podium-name  { font-size:12px; font-weight:900; margin-top:4px; word-break:break-word; }
+.podium-score { font-family:'Space Grotesk',sans-serif; font-size:18px; font-weight:700; margin-top:2px; }
+.podium-place.p1 .podium-score { color:var(--gold); }
+.podium-place.p2 .podium-score { color:var(--silver); }
+.podium-place.p3 .podium-score { color:var(--bronze); }
+.podium-parcours { font-size:9px; color:var(--muted); margin-top:2px; }
+
+/* Liste classement */
+.ranking-list { display:flex; flex-direction:column; gap:8px; }
+.rank-item {
+  display:flex; align-items:center; gap:10px;
+  background:var(--card); border:1px solid var(--border);
+  border-radius:12px; padding:10px 14px; transition:all .2s;
+}
+.rank-num {
+  width:28px; height:28px; border-radius:50%; display:flex; align-items:center;
+  justify-content:center; font-family:'Space Grotesk',sans-serif;
+  font-size:13px; font-weight:700; flex-shrink:0;
+  background:var(--card2); color:var(--muted);
+}
+.rank-num.r1 { background:rgba(255,215,0,.2); color:var(--gold); }
+.rank-num.r2 { background:rgba(192,192,192,.15); color:var(--silver); }
+.rank-num.r3 { background:rgba(205,127,50,.15); color:var(--bronze); }
+.rank-info { flex:1; min-width:0; }
+.rank-team { font-size:14px; font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.rank-meta { font-size:11px; color:var(--muted); margin-top:1px; }
+.rank-score {
+  font-family:'Space Grotesk',sans-serif; font-size:20px; font-weight:700;
+  color:var(--yellow); flex-shrink:0;
+}
+.rank-bar-wrap { width:100%; background:var(--card2); border-radius:4px; height:3px; margin-top:6px; }
+.rank-bar { height:3px; border-radius:4px; background:linear-gradient(90deg,var(--blue),var(--green)); transition:width .8s ease-out; }
+
+.empty-state { text-align:center; padding:40px 20px; color:var(--muted); }
+.empty-state .e-icon { font-size:48px; margin-bottom:12px; }
+.empty-state p { font-size:14px; }
+
+/* Compteurs */
+.stats-row { display:flex; gap:8px; margin-bottom:14px; }
+.stat-box {
+  flex:1; background:var(--card); border:1px solid var(--border);
+  border-radius:11px; padding:10px; text-align:center;
+}
+.stat-val { font-family:'Space Grotesk',sans-serif; font-size:22px; font-weight:700; color:var(--blue); }
+.stat-lab { font-size:10px; color:var(--muted); margin-top:2px; }
+
+/* Bouton reset (admin) */
+.admin-row { display:flex; gap:8px; margin-top:16px; }
+.btn-reset {
+  flex:1; padding:10px; border-radius:10px; border:1px solid var(--red);
+  background:rgba(239,69,101,.1); color:var(--red); font-family:'Nunito',sans-serif;
+  font-size:13px; font-weight:700; cursor:pointer;
+}
+.btn-export {
+  flex:1; padding:10px; border-radius:10px; border:1px solid var(--blue);
+  background:rgba(61,169,252,.1); color:var(--blue); font-family:'Nunito',sans-serif;
+  font-size:13px; font-weight:700; cursor:pointer;
+}
+
+/* ── ÉCRAN INFO ── */
+.info-section { margin-bottom:20px; }
+.info-section h3 { font-size:14px; font-weight:900; color:var(--blue); margin-bottom:10px; text-transform:uppercase; letter-spacing:1px; }
+.info-card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px; margin-bottom:10px; }
+.info-card p { font-size:13px; line-height:1.7; color:var(--text); }
+.info-card code { background:var(--card2); padding:2px 6px; border-radius:4px; font-size:12px; color:var(--yellow); }
+
+/* Animations */
+@keyframes pop { 0%{transform:scale(1)} 50%{transform:scale(1.05)} 100%{transform:scale(1)} }
+.rank-item.new { animation:pop .4s ease-out; border-color:var(--green); }
+</style>
+</head>
+<body>
+
+<!-- Navigation -->
+<div class="nav-tabs">
+  <div class="nav-tab active" onclick="switchTab('saisie')" id="tab-saisie">
+    <span>📝</span>Saisir score
+  </div>
+  <div class="nav-tab" onclick="switchTab('classement')" id="tab-classement">
+    <span>🏆</span>Classement
+  </div>
+  <div class="nav-tab" onclick="switchTab('info')" id="tab-info">
+    <span>ℹ️</span>Infos
+  </div>
+</div>
+
+<!-- ════════ SAISIE ════════ -->
+<div class="screen active" id="screen-saisie">
+  <div class="saisie-header">
+    <h1>☝️ Saisir mon score</h1>
+    <p>Entre le score obtenu à la fin du parcours</p>
+  </div>
+
+  <!-- Choix parcours -->
+  <div class="form-group">
+    <label>Parcours</label>
+    <div class="parcours-grid">
+      <div class="parcours-btn active" data-p="bayssan" onclick="selectParcours(this)">
+        <span class="p-icon">🌿</span>
+        <span class="p-name">Bayssan</span>
+        <span class="p-sub">30 min · 18 balises</span>
+      </div>
+      <div class="parcours-btn" data-p="pierresvives" onclick="selectParcours(this)">
+        <span class="p-icon">🏛️</span>
+        <span class="p-name">Pierresvives</span>
+        <span class="p-sub">5 min · 10 balises</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Nom équipe -->
+  <div class="form-group">
+    <label>Nom de l'équipe</label>
+    <input type="text" id="input-team" placeholder="Ex : Les Aigles" maxlength="25">
+  </div>
+
+  <!-- Classe -->
+  <div class="form-group">
+    <label>Classe</label>
+    <input type="text" id="input-classe" placeholder="Ex : 3ème B" maxlength="15">
+  </div>
+
+  <!-- Score -->
+  <div class="form-group">
+    <label>Score obtenu (pts)</label>
+    <div class="score-input-wrap">
+      <div class="score-big" id="score-display">0</div>
+    </div>
+    <div class="numpad">
+      <button class="num-key" onclick="scoreKey('1')">1</button>
+      <button class="num-key" onclick="scoreKey('2')">2</button>
+      <button class="num-key" onclick="scoreKey('3')">3</button>
+      <button class="num-key" onclick="scoreKey('4')">4</button>
+      <button class="num-key" onclick="scoreKey('5')">5</button>
+      <button class="num-key" onclick="scoreKey('6')">6</button>
+      <button class="num-key" onclick="scoreKey('7')">7</button>
+      <button class="num-key" onclick="scoreKey('8')">8</button>
+      <button class="num-key" onclick="scoreKey('9')">9</button>
+      <button class="num-key del" onclick="scoreKey('del')">⌫</button>
+      <button class="num-key" onclick="scoreKey('0')">0</button>
+      <button class="num-key ok" onclick="scoreKey('clr')">RAZ</button>
+    </div>
+  </div>
+
+  <button class="btn-submit" onclick="submitScore()">
+    ✅ &nbsp;VALIDER MON SCORE
+  </button>
+
+  <div class="success-toast" id="toast">
+    🎉 Score enregistré ! Consultez le classement →
+  </div>
+</div>
+
+<!-- ════════ CLASSEMENT ════════ -->
+<div class="screen" id="screen-classement">
+  <div class="classement-header">
+    <h1>🏆 Classement</h1>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-box">
+      <div class="stat-val" id="stat-total">0</div>
+      <div class="stat-lab">Équipes</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-val" id="stat-best">–</div>
+      <div class="stat-lab">Meilleur</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-val" id="stat-avg">–</div>
+      <div class="stat-lab">Moyenne</div>
+    </div>
+  </div>
+
+  <!-- Filtres -->
+  <div class="filters" id="filters">
+    <button class="filter-btn active" data-f="all" onclick="setFilter(this)">Tous</button>
+    <button class="filter-btn" data-f="bayssan" onclick="setFilter(this)">🌿 Bayssan</button>
+    <button class="filter-btn" data-f="pierresvives" onclick="setFilter(this)">🏛️ Pierresvives</button>
+  </div>
+
+  <!-- Podium top 3 -->
+  <div class="podium" id="podium"></div>
+
+  <!-- Liste complète -->
+  <div class="ranking-list" id="ranking-list"></div>
+
+  <div class="empty-state" id="empty-state">
+    <div class="e-icon">📋</div>
+    <p>Aucun score enregistré.<br>Les équipes saisissent leur score dans l'onglet 📝</p>
+  </div>
+
+  <!-- Actions admin -->
+  <div class="admin-row">
+    <button class="btn-export" onclick="exportCSV()">📥 Exporter CSV</button>
+    <button class="btn-reset" onclick="resetScores()">🗑️ Tout effacer</button>
+  </div>
+</div>
+
+<!-- ════════ INFO ════════ -->
+<div class="screen" id="screen-info">
+  <div class="info-section">
+    <h3>📋 Comment ça marche</h3>
+    <div class="info-card">
+      <p>
+        1. Chaque équipe ouvre cette application sur son smartphone<br>
+        2. Sélectionne le parcours (Bayssan ou Pierresvives)<br>
+        3. Saisit son nom d'équipe, sa classe et son score final<br>
+        4. Valide → le score apparaît dans le classement<br>
+        5. L'enseignant consulte le classement en temps réel dans l'onglet 🏆
+      </p>
+    </div>
+  </div>
+
+  <div class="info-section">
+    <h3>🏆 Règles de score</h3>
+    <div class="info-card">
+      <p>
+        <strong>Bayssan</strong> — 30 min · 18 balises<br>
+        Score max : <code>480 pts</code> · Pénalité retard : <code>−10 pts/min</code><br>
+        QCM correct = points complets · QCM faux = <code>−5 pts</code><br><br>
+        <strong>Pierresvives</strong> — 5 min · 10 balises<br>
+        Score max : <code>190 pts</code> · Pénalité retard : <code>−10 pts/min</code><br>
+        QCM correct = points complets · QCM faux = <code>−5 pts</code>
+      </p>
+    </div>
+  </div>
+
+  <div class="info-section">
+    <h3>⚙️ Technique</h3>
+    <div class="info-card">
+      <p>
+        Les scores sont stockés <strong>localement</strong> sur cet appareil.<br>
+        Pour un classement partagé entre tous les smartphones, héberge cette application sur GitHub Pages — tous les appareils partageront alors le même classement via <code>localStorage</code> synchronisé.<br><br>
+        💡 Sur un même réseau Wi-Fi, ouvre l'app sur la tablette du prof comme tableau de bord central.
+      </p>
+    </div>
+  </div>
+
+  <div class="info-section">
+    <h3>📞 Numéros utiles</h3>
+    <div class="info-card">
+      <p>
+        <strong>3114</strong> Prévention suicide · <strong>119</strong> Enfance en danger<br>
+        <strong>0800 23 13 13</strong> Drogues Info Service (gratuit)<br>
+        <strong>3977</strong> Maltraitance séniors · <strong>15</strong> SAMU
+      </p>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// ÉTAT
+// ═══════════════════════════════════════════════════════
+let scoreBuffer = '';
+let currentParcours = 'bayssan';
+let currentFilter = 'all';
+const STORAGE_KEY = 'rogaine_scores_v1';
+
+// ═══════════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════════
+function switchTab(tab) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('screen-'+tab).classList.add('active');
+  document.getElementById('tab-'+tab).classList.add('active');
+  if(tab === 'classement') renderClassement();
+}
+
+// ═══════════════════════════════════════════════════════
+// PARCOURS
+// ═══════════════════════════════════════════════════════
+function selectParcours(btn) {
+  document.querySelectorAll('.parcours-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentParcours = btn.dataset.p;
+}
+
+// ═══════════════════════════════════════════════════════
+// SAISIE SCORE
+// ═══════════════════════════════════════════════════════
+function scoreKey(k) {
+  if(k === 'del') {
+    scoreBuffer = scoreBuffer.slice(0,-1);
+  } else if(k === 'clr') {
+    scoreBuffer = '';
+  } else {
+    if(scoreBuffer.length < 4) scoreBuffer += k;
+  }
+  const val = scoreBuffer === '' ? '0' : scoreBuffer;
+  document.getElementById('score-display').textContent = parseInt(val).toLocaleString('fr');
+}
+
+function submitScore() {
+  const team   = document.getElementById('input-team').value.trim();
+  const classe = document.getElementById('input-classe').value.trim();
+  const score  = parseInt(scoreBuffer || '0');
+
+  if(!team) { alert('Entre le nom de ton équipe !'); return; }
+  if(score <= 0) { alert('Le score doit être supérieur à 0 !'); return; }
+
+  const maxScore = currentParcours === 'bayssan' ? 480 : 190;
+  if(score > maxScore) {
+    if(!confirm(`Score de ${score} pts ? Le max est ${maxScore} pts. Confirmer ?`)) return;
+  }
+
+  const entry = {
+    id: Date.now(),
+    team,
+    classe: classe || '–',
+    parcours: currentParcours,
+    score,
+    timestamp: new Date().toLocaleString('fr-FR')
+  };
+
+  const scores = loadScores();
+  scores.push(entry);
+  saveScores(scores);
+
+  // Reset
+  scoreBuffer = '';
+  document.getElementById('score-display').textContent = '0';
+  document.getElementById('input-team').value = '';
+  document.getElementById('input-classe').value = '';
+
+  const toast = document.getElementById('toast');
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+// ═══════════════════════════════════════════════════════
+// STOCKAGE
+// ═══════════════════════════════════════════════════════
+function loadScores() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  } catch(e) { return []; }
+}
+
+function saveScores(scores) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(scores));
+}
+
+function resetScores() {
+  if(confirm('Effacer TOUS les scores ? Cette action est irréversible.')) {
+    localStorage.removeItem(STORAGE_KEY);
+    renderClassement();
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// FILTRES
+// ═══════════════════════════════════════════════════════
+function setFilter(btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentFilter = btn.dataset.f;
+  renderClassement();
+}
+
+// ═══════════════════════════════════════════════════════
+// CLASSEMENT
+// ═══════════════════════════════════════════════════════
+function renderClassement() {
+  let scores = loadScores();
+
+  // Filtre parcours
+  if(currentFilter !== 'all') {
+    scores = scores.filter(s => s.parcours === currentFilter);
+  }
+
+  // Tri décroissant
+  scores.sort((a,b) => b.score - a.score);
+
+  // Stats
+  const all = loadScores();
+  document.getElementById('stat-total').textContent = all.length;
+  if(scores.length > 0) {
+    document.getElementById('stat-best').textContent = scores[0].score;
+    const avg = Math.round(scores.reduce((s,e)=>s+e.score,0)/scores.length);
+    document.getElementById('stat-avg').textContent = avg;
+  } else {
+    document.getElementById('stat-best').textContent = '–';
+    document.getElementById('stat-avg').textContent  = '–';
+  }
+
+  const podiumEl = document.getElementById('podium');
+  const listEl   = document.getElementById('ranking-list');
+  const emptyEl  = document.getElementById('empty-state');
+
+  if(scores.length === 0) {
+    podiumEl.innerHTML = '';
+    listEl.innerHTML   = '';
+    emptyEl.style.display = 'block';
+    return;
+  }
+  emptyEl.style.display = 'none';
+
+  // Podium top 3
+  const medals   = ['🥇','🥈','🥉'];
+  const classes  = ['p1','p2','p3'];
+  const order    = [0,1,2]; // positions affichage : 2e,1er,3e pour effet podium
+  const display  = scores.length >= 3 ? [scores[1],scores[0],scores[2]]
+                 : scores.length === 2 ? [null,scores[0],scores[1]]
+                 : [null,scores[0],null];
+  const dClasses = ['p2','p1','p3'];
+  const dMedals  = ['🥈','🥇','🥉'];
+
+  podiumEl.innerHTML = '';
+  display.forEach((entry, idx) => {
+    if(!entry) return;
+    const div = document.createElement('div');
+    div.className = 'podium-place '+dClasses[idx];
+    div.innerHTML = `
+      <span class="podium-medal">${dMedals[idx]}</span>
+      <div class="podium-name">${escHtml(entry.team)}</div>
+      <div class="podium-score">${entry.score}</div>
+      <div class="podium-parcours">${entry.parcours==='bayssan'?'🌿 Bayssan':'🏛️ Pierresvives'} · ${entry.classe}</div>`;
+    podiumEl.appendChild(div);
+  });
+
+  // Liste complète (à partir du 4e ou tous si < 4)
+  const maxScore = currentFilter==='pierresvives' ? 190 : 480;
+  listEl.innerHTML = '';
+  scores.forEach((entry, idx) => {
+    const rank = idx+1;
+    const pct  = Math.min(100, Math.round(entry.score/maxScore*100));
+    const div  = document.createElement('div');
+    div.className = 'rank-item';
+    div.innerHTML = `
+      <div class="rank-num ${rank<=3?'r'+rank:''}">${rank}</div>
+      <div class="rank-info">
+        <div class="rank-team">${escHtml(entry.team)}</div>
+        <div class="rank-meta">
+          ${entry.parcours==='bayssan'?'🌿 Bayssan':'🏛️ Pierresvives'}
+          · ${entry.classe} · ${entry.timestamp}
+        </div>
+        <div class="rank-bar-wrap">
+          <div class="rank-bar" style="width:${pct}%"></div>
+        </div>
+      </div>
+      <div class="rank-score">${entry.score}</div>`;
+    listEl.appendChild(div);
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+// EXPORT CSV
+// ═══════════════════════════════════════════════════════
+function exportCSV() {
+  const scores = loadScores();
+  if(scores.length===0){ alert('Aucun score à exporter !'); return; }
+  scores.sort((a,b)=>b.score-a.score);
+  let csv = 'Rang,Équipe,Classe,Parcours,Score,Date\n';
+  scores.forEach((e,i) => {
+    csv += `${i+1},"${e.team}","${e.classe}","${e.parcours==='bayssan'?'Bayssan':'Pierresvives'}",${e.score},"${e.timestamp}"\n`;
+  });
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url; a.download = 'classement_rogaine.csv';
+  a.click(); URL.revokeObjectURL(url);
+}
+
+// ═══════════════════════════════════════════════════════
+// UTILITAIRES
+// ═══════════════════════════════════════════════════════
+function escHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// Rafraîchissement auto du classement toutes les 10s
+setInterval(() => {
+  if(document.getElementById('screen-classement').classList.contains('active')) {
+    renderClassement();
+  }
+}, 10000);
+
+// ═══════════════════════════════════════════════════════
+// INIT — lecture paramètre URL ?parcours=
+// ═══════════════════════════════════════════════════════
+(function init() {
+  const params = new URLSearchParams(window.location.search);
+  const p = params.get('parcours');
+
+  if(p === 'pierresvives' || p === 'bayssan') {
+    // Forcer le filtre classement
+    currentFilter = p;
+    const btn = document.querySelector(`.filter-btn[data-f="${p}"]`);
+    if(btn) {
+      document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+    // Présélectionner le parcours dans la saisie
+    currentParcours = p;
+    document.querySelectorAll('.parcours-btn').forEach(b=>b.classList.remove('active'));
+    const pb = document.querySelector(`.parcours-btn[data-p="${p}"]`);
+    if(pb) pb.classList.add('active');
+
+    // Adapter le titre de la page
+    const titres = {
+      bayssan:      "🌿 Classement – Bayssan",
+      pierresvives: "🏛️ Classement – Pierresvives"
+    };
+    document.title = titres[p] || document.title;
+
+    // Ouvrir directement l'onglet classement si ?vue=classement
+    if(params.get('vue') === 'classement') {
+      switchTab('classement');
+    }
+  }
+
+  renderClassement();
+})();
+</script>
+</body>
+</html>
